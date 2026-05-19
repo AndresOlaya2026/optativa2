@@ -1,0 +1,128 @@
+<section class="gestion-page">
+  <header class="head">
+    <div class="head-main-actions">
+      <button type="button" (click)="volverProductos()">Volver a productos</button>
+    </div>
+    <div class="head-user-actions" (click)="cerrarMenuSesion()">
+      <div class="session-menu" *ngIf="usuarioActual" (click)="$event.stopPropagation()">
+        <button type="button" class="session-user session-user-btn" (click)="toggleMenuSesion($event)">
+          <img class="session-user-icon" [src]="getRoleIcon(usuarioActual.rol)" alt="Icono de rol" />
+          <span class="session-label">Sesión</span>
+          <span class="session-name">{{ usuarioActual.username }}</span>
+          <span class="session-role">{{ usuarioActual.rol || 'Usuario' }}</span>
+        </button>
+        <button type="button" class="session-menu-logout" *ngIf="mostrarMenuSesion" (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <p class="estado" *ngIf="cargando">Cargando usuarios y roles...</p>
+  <p class="estado" *ngIf="mensaje" [class.ok]="tipoMensaje === 'ok'" [class.error]="tipoMensaje === 'error'">
+    {{ mensaje }}
+  </p>
+
+  <section class="tabla" *ngIf="!cargando && usuarios.length">
+    <p class="nota-seguridad">
+      Por seguridad no se muestran contraseñas actuales. El administrador solo puede establecer una nueva contraseña.
+    </p>
+    <article class="fila cabecera">
+      <span>ID</span>
+      <span>Usuario</span>
+      <span>Nombre completo</span>
+      <span>Email</span>
+      <span>Rol actual</span>
+      <span>Estado</span>
+      <span>Acciones</span>
+    </article>
+
+    <article class="fila" *ngFor="let u of usuarios">
+      <span>{{ u.id }}</span>
+      <span>{{ u.username }}</span>
+      <span>{{ (u.first_name || '') + ' ' + (u.last_name || '') }}</span>
+      <span>{{ u.email || '-' }}</span>
+      <span>{{ u.rol || 'Sin rol' }}</span>
+      <span [class.estado-activo]="u.is_active" [class.estado-inactivo]="!u.is_active">
+        {{ u.is_active ? 'Activo' : 'Inactivo' }}
+      </span>
+      <span class="acciones">
+        <button type="button" class="btn-edit" (click)="abrirModalEdicion(u)">Editar</button>
+        <small
+          *ngIf="mensajesFila[u.id]"
+          class="fila-msg"
+          [class.ok]="tipoMensajeFila[u.id] === 'ok'"
+          [class.error]="tipoMensajeFila[u.id] === 'error'"
+        >
+          {{ mensajesFila[u.id] }}
+        </small>
+      </span>
+    </article>
+  </section>
+
+  <section class="modal-backdrop" *ngIf="usuarioEditando" (click)="cerrarModalEdicion()">
+    <article class="modal-edit" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Editar usuario</h2>
+        <button type="button" (click)="cerrarModalEdicion()">Cerrar</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="celda-edit">
+          <label>Usuario</label>
+          <input [(ngModel)]="formEdicion.username" name="modal_username" />
+        </div>
+        <div class="nombre-grid">
+          <div class="celda-edit">
+            <label>Nombre</label>
+            <input [(ngModel)]="formEdicion.first_name" name="modal_first_name" placeholder="Nombre" />
+          </div>
+          <div class="celda-edit">
+            <label>Apellido</label>
+            <input [(ngModel)]="formEdicion.last_name" name="modal_last_name" placeholder="Apellido" />
+          </div>
+        </div>
+        <div class="celda-edit">
+          <label>Email</label>
+          <input [(ngModel)]="formEdicion.email" name="modal_email" placeholder="email" />
+        </div>
+        <div class="celda-edit">
+          <label>Rol</label>
+          <select [(ngModel)]="formEdicion.rol_id" name="modal_rol">
+            <option [ngValue]="null">Seleccionar rol</option>
+            <option *ngFor="let r of roles" [ngValue]="r.id">{{ r.nombre }}</option>
+          </select>
+        </div>
+        <div class="celda-edit">
+          <label [class.estado-activo]="formEdicion.is_active" [class.estado-inactivo]="!formEdicion.is_active">
+            {{ formEdicion.is_active ? 'Activo' : 'Inactivo' }}
+          </label>
+          <select [(ngModel)]="formEdicion.is_active" name="modal_estado">
+            <option [ngValue]="true">Activo</option>
+            <option [ngValue]="false">Inactivo</option>
+          </select>
+        </div>
+        <div class="celda-edit">
+          <label>Nueva contraseña</label>
+          <input
+            type="password"
+            [(ngModel)]="formEdicion.password"
+            name="modal_password"
+            placeholder="Opcional: nueva contraseña"
+          />
+        </div>
+      </div>
+
+      <p class="estado" *ngIf="mensajeModal" [class.ok]="tipoMensajeModal === 'ok'" [class.error]="tipoMensajeModal === 'error'">
+        {{ mensajeModal }}
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="cerrarModalEdicion()">Cancelar</button>
+        <button type="button" (click)="guardarEdicionModal()" [disabled]="guardandoModal">
+          {{ guardandoModal ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </article>
+  </section>
+</section>

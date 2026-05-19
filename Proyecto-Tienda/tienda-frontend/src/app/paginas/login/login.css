@@ -1,0 +1,113 @@
+.login-error {
+  margin-top: 10px;
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+/* Fondo general */
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+}
+
+.auth-box {
+  width: 320px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.auth-tabs button {
+  background: #1e3c72;
+  color: #ffffff;
+  border: 1px solid #1e3c72;
+}
+
+.auth-tabs button.active {
+  background: #ffffff;
+  color: #1e3a8a;
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+}
+
+/* Contenedor del formulario */
+form {
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  width: 100%;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Título */
+h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+/* Inputs */
+input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #2a5298;
+  outline: none;
+  box-shadow: 0 0 5px rgba(42, 82, 152, 0.5);
+}
+
+/* Botón */
+button {
+  padding: 10px;
+  background: #2a5298;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #1e3c72;
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.hint {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+.login-ok {
+  margin-top: 6px;
+  color: #065f46;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Mensaje de error (opcional después) */
+.error {
+  color: red;
+  font-size: 12px;
+  text-align: center;
+}

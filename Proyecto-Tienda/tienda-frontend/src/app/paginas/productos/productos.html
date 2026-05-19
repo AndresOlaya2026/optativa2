@@ -1,0 +1,284 @@
+<section class="productos-page">
+  <header class="hero">
+    <div class="hero-user-actions" (click)="cerrarMenuSesion()">
+      <button
+        type="button"
+        class="btn-cart-icon"
+        *ngIf="isUsuario"
+        (click)="abrirCerrarCarrito()"
+        aria-label="Abrir carrito"
+      >
+        <img src="/icons/carrito.png" alt="Carrito" />
+        <span class="cart-counter" *ngIf="totalItemsCarrito > 0">{{ totalItemsCarrito }}</span>
+      </button>
+      <div class="session-menu" *ngIf="usuarioActual" (click)="$event.stopPropagation()">
+        <button type="button" class="session-user session-user-btn" (click)="toggleMenuSesion($event)">
+          <img class="session-user-icon" [src]="getRoleIcon(usuarioActual.rol)" alt="Icono de rol" />
+          <span class="session-label">Sesion</span>
+          <span class="session-name">{{ usuarioActual.username }}</span>
+          <span class="session-role">{{ usuarioActual.rol || 'Usuario' }}</span>
+        </button>
+        <button type="button" class="session-menu-logout" *ngIf="mostrarMenuSesion" (click)="cerrarSesion()">
+          Cerrar sesion
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-main-actions" *ngIf="puedeGestionarProductos">
+      <button type="button" class="btn-admin-toggle" *ngIf="isAdmin" (click)="irGestionPermisos()">
+        Gestion de permisos de usuario
+      </button>
+      <button type="button" class="btn-admin-new" (click)="toggleFormularioNuevo()">
+        {{ mostrarFormularioNuevo ? 'Cerrar modal de producto' : 'Publicar producto para venta' }}
+      </button>
+      <button type="button" class="btn-admin-catalog" *ngIf="isAdmin" (click)="toggleGestionCatalogo()">
+        {{ mostrarGestionCatalogo ? 'Cerrar categorias y estados' : 'Crear categoria/estado' }}
+      </button>
+    </div>
+  </header>
+
+  <section class="nuevo-modal-backdrop" *ngIf="puedeGestionarProductos && mostrarFormularioNuevo" (click)="cerrarFormularioNuevo()">
+    <article class="nuevo-modal" (click)="$event.stopPropagation()">
+      <div class="nuevo-modal-head">
+        <h2>Nuevo producto</h2>
+        <button type="button" class="btn-close" (click)="cerrarFormularioNuevo()">Cerrar</button>
+      </div>
+
+      <form class="nuevo-form" (ngSubmit)="crearProducto()">
+        <label>Nombre</label>
+        <input type="text" [(ngModel)]="formNuevo.nombre" name="nuevo_nombre" required />
+
+        <label>Descripcion</label>
+        <textarea [(ngModel)]="formNuevo.descripcion" name="nuevo_descripcion"></textarea>
+
+        <label>Precio</label>
+        <input type="number" [(ngModel)]="formNuevo.precio" name="nuevo_precio" min="1" required />
+
+        <label>Categoria</label>
+        <select [(ngModel)]="formNuevo.categoria" name="nuevo_categoria" required>
+          <option value="">Seleccionar categoria</option>
+          <option *ngFor="let c of categorias" [value]="c.id">{{ c.nombre }}</option>
+        </select>
+
+        <label>Estado</label>
+        <select [(ngModel)]="formNuevo.estado" name="nuevo_estado" required>
+          <option value="">Seleccionar estado</option>
+          <option *ngFor="let e of estadosProducto" [value]="e.id">{{ e.nombre }}</option>
+        </select>
+
+        <label>URL de imagen (opcional)</label>
+        <input type="url" [(ngModel)]="formNuevo.imagen_url" name="nuevo_imagen_url" placeholder="https://..." />
+
+        <label class="check-edit">
+          <input type="checkbox" [(ngModel)]="formNuevo.habilitado" name="nuevo_habilitado" />
+          Habilitado
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="creandoNuevo">
+            {{ creandoNuevo ? 'Creando...' : 'Publicar producto' }}
+          </button>
+          <button type="button" class="btn-cancel" (click)="reiniciarFormularioNuevo()">Limpiar</button>
+        </div>
+      </form>
+      <p class="estado" *ngIf="mensajeNuevo" [class.ok]="tipoMensajeNuevo === 'ok'" [class.error]="tipoMensajeNuevo === 'error'">
+        {{ mensajeNuevo }}
+      </p>
+    </article>
+  </section>
+
+  <section class="nuevo-modal-backdrop" *ngIf="isAdmin && mostrarGestionCatalogo" (click)="cerrarGestionCatalogo()">
+    <article class="nuevo-modal" (click)="$event.stopPropagation()">
+      <div class="nuevo-modal-head">
+        <h2>Crear categorias y estados</h2>
+        <button type="button" class="btn-close" (click)="cerrarGestionCatalogo()">Cerrar</button>
+      </div>
+
+      <p class="estado" *ngIf="mensajeCatalogo" [class.ok]="tipoMensajeCatalogo === 'ok'" [class.error]="tipoMensajeCatalogo === 'error'">
+        {{ mensajeCatalogo }}
+      </p>
+
+      <section class="gestion-catalogo-bloque">
+        <h3>Categorias</h3>
+        <div class="inline-create">
+          <input type="text" [(ngModel)]="nuevaCategoriaNombre" name="nueva_categoria_global" placeholder="Nueva categoria" />
+          <button type="button" (click)="crearCategoriaRapida()" [disabled]="creandoCategoria">
+            {{ creandoCategoria ? 'Creando...' : 'Crear categoria' }}
+          </button>
+        </div>
+        <small class="helper-msg" *ngIf="mensajeCategoria" [class.ok]="tipoMensajeCategoria === 'ok'" [class.error]="tipoMensajeCategoria === 'error'">
+          {{ mensajeCategoria }}
+        </small>
+      </section>
+
+      <section class="gestion-catalogo-bloque">
+        <h3>Estados de producto</h3>
+        <div class="inline-create">
+          <input type="text" [(ngModel)]="nuevoEstadoNombre" name="nuevo_estado_global" placeholder="Nuevo estado" />
+          <button type="button" (click)="crearEstadoRapido()" [disabled]="creandoEstado">
+            {{ creandoEstado ? 'Creando...' : 'Crear estado' }}
+          </button>
+        </div>
+        <small class="helper-msg" *ngIf="mensajeEstado" [class.ok]="tipoMensajeEstado === 'ok'" [class.error]="tipoMensajeEstado === 'error'">
+          {{ mensajeEstado }}
+        </small>
+      </section>
+    </article>
+  </section>
+
+  <button
+    type="button"
+    class="btn-filtros-movil"
+    *ngIf="esPantallaMovil"
+    (click)="toggleFiltrosMovil()"
+    [attr.aria-expanded]="filtrosMovilAbiertos"
+    aria-controls="toolbar-filtros"
+  >
+    <img src="/icons/menu.png" alt="" aria-hidden="true" />
+    <span>{{ filtrosMovilAbiertos ? 'Ocultar filtros' : 'Mostrar filtros' }}</span>
+  </button>
+
+  <section
+    id="toolbar-filtros"
+    class="toolbar"
+    *ngIf="mostrarFiltrosToolbar"
+    [class.toolbar-admin]="isAdmin || isVendedor"
+    [class.toolbar-extended]="isAdmin || (isVendedor && !isAdmin)"
+  >
+    <input type="text" placeholder="Buscar por nombre o descripcion" [(ngModel)]="filtroTexto" (ngModelChange)="aplicarFiltros()" />
+    <select [(ngModel)]="categoriaSeleccionada" (ngModelChange)="aplicarFiltros()">
+      <option value="">Todas las categorias</option>
+      <option *ngFor="let c of categorias" [value]="c.id">{{ c.nombre }}</option>
+    </select>
+    <select *ngIf="isAdmin" [(ngModel)]="vendedorSeleccionado" (ngModelChange)="aplicarFiltros()">
+      <option value="">Todos los vendedores</option>
+      <option *ngFor="let v of vendedoresDisponibles" [value]="v.id">{{ v.nombre }}</option>
+    </select>
+    <select *ngIf="isVendedor && !isAdmin" [(ngModel)]="vistaVendedor" (ngModelChange)="cambiarVistaVendedor(vistaVendedor)">
+      <option value="mis">Mis productos (gestion)</option>
+      <option value="todos">Vista cliente (catalogo)</option>
+    </select>
+    <select *ngIf="isAdmin || (isVendedor && vistaVendedor === 'mis')" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()">
+      <option value="todos">Todos los estados</option>
+      <option value="habilitados">Solo habilitados</option>
+      <option value="deshabilitados">Solo deshabilitados</option>
+    </select>
+  </section>
+
+  <p class="estado" *ngIf="cargando">Cargando productos...</p>
+  <p class="estado error" *ngIf="error">{{ error }}</p>
+  <p class="estado" *ngIf="mensajeOperacion" [class.ok]="tipoMensajeOperacion === 'ok'" [class.error]="tipoMensajeOperacion === 'error'">
+    {{ mensajeOperacion }}
+  </p>
+
+  <section class="grid" *ngIf="!cargando && !error">
+    <article class="card" *ngFor="let p of productosVisibles" (click)="verDetalle(p)">
+      <img [src]="getImagen(p)" [alt]="p.nombre" />
+      <div class="card-body">
+        <h3>{{ p.nombre }}</h3>
+        <p class="desc">{{ p.descripcion || 'Sin descripcion' }}</p>
+        <p class="meta">Precio: ${{ p.precio | number }}</p>
+        <p class="meta" *ngIf="p.vendedor_username">Vende: {{ p.vendedor_username }}</p>
+        <div class="card-cart-actions" *ngIf="isUsuario" (click)="$event.stopPropagation()">
+          <div class="qty-picker">
+            <button type="button" (click)="cambiarCantidadSeleccionada(p.id, -1, $event)">-</button>
+            <span>{{ getCantidadSeleccionada(p.id) }}</span>
+            <button type="button" (click)="cambiarCantidadSeleccionada(p.id, 1, $event)">+</button>
+          </div>
+          <button type="button" class="btn-cart-add" (click)="agregarAlCarrito(p, $event)">
+            Agregar
+          </button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <p class="estado" *ngIf="!cargando && !error && productosVisibles.length === 0">
+    No hay productos para mostrar.
+  </p>
+
+  <section class="nuevo-modal-backdrop" *ngIf="isUsuario && mostrarCarritoModal" (click)="cerrarCarritoModal()">
+    <article class="nuevo-modal" (click)="$event.stopPropagation()">
+      <div class="nuevo-modal-head">
+        <h2>Mi carrito ({{ totalItemsCarrito }} items)</h2>
+        <button type="button" class="btn-close" (click)="cerrarCarritoModal()">Cerrar</button>
+      </div>
+
+      <p class="estado" *ngIf="cargandoCarrito">Cargando carrito...</p>
+      <p class="estado" *ngIf="mensajeCarrito" [class.ok]="tipoMensajeCarrito === 'ok'" [class.error]="tipoMensajeCarrito === 'error'">
+        {{ mensajeCarrito }}
+      </p>
+
+      <div class="carrito-lista" *ngIf="carrito && carrito.items.length > 0">
+        <article class="carrito-item" *ngFor="let item of carrito.items">
+          <div>
+            <strong>{{ item.producto_nombre }}</strong>
+            <p>$ {{ item.producto_precio | number }} c/u</p>
+          </div>
+          <div class="carrito-acciones">
+            <button type="button" (click)="actualizarCantidadCarrito(item, item.cantidad - 1)">-</button>
+            <span>{{ item.cantidad }}</span>
+            <button type="button" (click)="actualizarCantidadCarrito(item, item.cantidad + 1)">+</button>
+            <button type="button" class="btn-remove" (click)="eliminarDelCarrito(item.id)">Quitar</button>
+          </div>
+        </article>
+
+        <div class="carrito-footer">
+          <strong>Total: $ {{ carrito.total | number }}</strong>
+          <button type="button" class="btn-cancel" (click)="vaciarCarrito()">Vaciar carrito</button>
+        </div>
+      </div>
+
+      <p class="estado" *ngIf="carrito && carrito.items.length === 0">Tu carrito esta vacio.</p>
+    </article>
+  </section>
+
+  <section class="nuevo-modal-backdrop" *ngIf="productoSeleccionado" (click)="cerrarDetalle()">
+    <article class="detalle detalle-modal" (click)="$event.stopPropagation()">
+      <div class="detalle-head">
+        <h2>{{ editando ? 'Editar producto' : productoSeleccionado.nombre }}</h2>
+        <button type="button" class="btn-close" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+
+      <img class="detalle-img" [src]="getImagen(productoSeleccionado)" [alt]="productoSeleccionado.nombre" />
+
+      <div class="detalle-info" *ngIf="!editando">
+        <p><strong>Descripcion:</strong> {{ productoSeleccionado.descripcion || 'Sin descripcion' }}</p>
+        <p><strong>Precio:</strong> ${{ productoSeleccionado.precio | number }}</p>
+        <p><strong>Estado:</strong> {{ productoSeleccionado.habilitado ? 'Habilitado' : 'Deshabilitado' }}</p>
+        <p *ngIf="productoSeleccionado.vendedor_username"><strong>Vendedor:</strong> {{ productoSeleccionado.vendedor_username }}</p>
+        <button *ngIf="canEditProduct(productoSeleccionado)" type="button" class="btn-admin" (click)="iniciarEdicion()">
+          Editar producto
+        </button>
+      </div>
+
+      <form class="detalle-form" *ngIf="editando" (ngSubmit)="guardarEdicion()">
+        <label>Nombre</label>
+        <input type="text" [(ngModel)]="formEdit.nombre" name="editNombre" required />
+
+        <label>Descripcion</label>
+        <textarea [(ngModel)]="formEdit.descripcion" name="editDescripcion"></textarea>
+
+        <label>Precio</label>
+        <input type="number" [(ngModel)]="formEdit.precio" name="editPrecio" min="1" required />
+
+        <label>URL de imagen</label>
+        <input type="url" [(ngModel)]="formEdit.imagen_url" name="editImagenUrl" placeholder="https://..." />
+
+        <label class="check-edit">
+          <input type="checkbox" [(ngModel)]="formEdit.habilitado" name="editHabilitado" />
+          Habilitado
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="guardando">{{ guardando ? 'Guardando...' : 'Guardar cambios' }}</button>
+          <button type="button" class="btn-cancel" (click)="cerrarEdicionModal()">Cancelar</button>
+        </div>
+      </form>
+
+      <p class="estado" *ngIf="mensajeEdicion" [class.ok]="tipoMensajeEdicion === 'ok'" [class.error]="tipoMensajeEdicion === 'error'">
+        {{ mensajeEdicion }}
+      </p>
+    </article>
+  </section>
+</section>

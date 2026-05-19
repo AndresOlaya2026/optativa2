@@ -1,0 +1,91 @@
+<section class="auth-box">
+  <div class="auth-tabs">
+    <button type="button" [class.active]="!modoRegistro" (click)="cambiarModoRegistro(false)">Iniciar sesión</button>
+    <button type="button" [class.active]="modoRegistro" (click)="cambiarModoRegistro(true)">Crear usuario</button>
+  </div>
+
+  <form *ngIf="!modoRegistro" (ngSubmit)="login()">
+    <h2>Login</h2>
+
+    <input
+      type="text"
+      placeholder="Usuario"
+      [(ngModel)]="username"
+      name="username"
+      required
+    />
+
+    <input
+      type="password"
+      placeholder="Contraseña"
+      [(ngModel)]="password"
+      name="password"
+      required
+    />
+
+    <button type="submit" [disabled]="enviando">
+      {{ enviando ? 'Ingresando...' : 'Ingresar' }}
+    </button>
+
+    <p *ngIf="errorLogin" class="login-error">{{ errorLogin }}</p>
+    <p *ngIf="mensajeRegistro" class="login-ok">{{ mensajeRegistro }}</p>
+  </form>
+
+  <form *ngIf="modoRegistro" (ngSubmit)="registrar()">
+    <h2>Crear usuario</h2>
+
+    <input
+      type="text"
+      placeholder="Nuevo usuario"
+      [(ngModel)]="registroUsername"
+      name="registroUsername"
+      required
+    />
+
+    <input
+      type="text"
+      placeholder="Nombre"
+      [(ngModel)]="registroFirstName"
+      name="registroFirstName"
+      required
+    />
+
+    <input
+      type="text"
+      placeholder="Apellido"
+      [(ngModel)]="registroLastName"
+      name="registroLastName"
+      required
+    />
+
+    <input
+      type="email"
+      placeholder="Email"
+      [(ngModel)]="registroEmail"
+      name="registroEmail"
+      required
+    />
+
+    <input
+      type="password"
+      placeholder="Contraseña"
+      [(ngModel)]="registroPassword"
+      name="registroPassword"
+      required
+    />
+
+    <input
+      type="password"
+      placeholder="Confirmar contraseña"
+      [(ngModel)]="registroPassword2"
+      name="registroPassword2"
+      required
+    />
+
+    <button type="submit" [disabled]="enviando">
+      {{ enviando ? 'Creando...' : 'Crear usuario' }}
+    </button>
+
+    <p *ngIf="errorRegistro" class="login-error">{{ errorRegistro }}</p>
+  </form>
+</section>

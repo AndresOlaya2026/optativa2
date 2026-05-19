@@ -1,0 +1,11 @@
+# Django / Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+
+# Angular
+node_modules/
+.angular/
+dist/
